@@ -6,12 +6,6 @@ const DEFAULT_MEMORIALS = [
     owner: 'Il tuo umano',
     photo: 'assets/kami-1.jpg',
     story: 'Sorella di Nello, dolcezza infinita. Se n’è andata per un tumore, ma da lei nasce questo giardino per tutti i cani che meritano un posto dove essere ricordati.'
-  },
-  {
-    name: 'Nello',
-    owner: 'Il tuo umano',
-    photo: 'assets/kami-2.jpg',
-    story: '12 anni, il fratello di Kami. È ancora qui accanto a me ogni giorno: questo giardino è anche per celebrare la sua forza.'
   }
 ];
 
