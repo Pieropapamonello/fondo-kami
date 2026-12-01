@@ -82,6 +82,81 @@ path.rotation.x = -Math.PI / 2;
 path.position.y = 0.01;
 scene.add(path);
 
+// Central Plaza & Tree of Memory (at z = -14)
+const plaza = new THREE.Mesh(
+  new THREE.CircleGeometry(7.5, 32),
+  new THREE.MeshStandardMaterial({ color: 0x45433e, roughness: 0.9 })
+);
+plaza.rotation.x = -Math.PI / 2;
+plaza.position.set(0, 0.02, -14);
+scene.add(plaza);
+
+// Tree of Memory
+const memTree = new THREE.Group();
+const memTrunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45, 0.7, 4.2, 10),
+  new THREE.MeshStandardMaterial({ color: 0x3d2b1f })
+);
+memTrunk.position.y = 2.1;
+memTree.add(memTrunk);
+
+const memCanopy = new THREE.Mesh(
+  new THREE.DodecahedronGeometry(3.2, 1),
+  new THREE.MeshStandardMaterial({ color: 0x1e4d38, roughness: 0.85 })
+);
+memCanopy.position.y = 5.4;
+memTree.add(memCanopy);
+
+const treeGlow = new THREE.PointLight(0xffcf70, 2.2, 18);
+treeGlow.position.set(0, 4.5, 0);
+memTree.add(treeGlow);
+memTree.position.set(0, 0, -14);
+scene.add(memTree);
+
+// Wooden benches around the plaza
+function addBench(x, z, rotY) {
+  const bench = new THREE.Group();
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4423 });
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.6), woodMat);
+  seat.position.y = 0.45;
+  bench.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.5, 0.1), woodMat);
+  back.position.set(0, 0.75, -0.25);
+  bench.add(back);
+  bench.position.set(x, 0, z);
+  bench.rotation.y = rotY;
+  scene.add(bench);
+}
+addBench(-4.8, -14, Math.PI / 2);
+addBench(4.8, -14, -Math.PI / 2);
+
+// Small Pond
+const pond = new THREE.Mesh(
+  new THREE.CircleGeometry(5.5, 28),
+  new THREE.MeshStandardMaterial({ color: 0x1a3a52, roughness: 0.2, metalness: 0.35 })
+);
+pond.rotation.x = -Math.PI / 2;
+pond.position.set(12, 0.015, -14);
+scene.add(pond);
+
+// Starry Sky & Moon
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(600 * 3);
+for (let i = 0; i < 600; i++) {
+  starPos[i * 3] = (Math.random() - 0.5) * 180;
+  starPos[i * 3 + 1] = 18 + Math.random() * 60;
+  starPos[i * 3 + 2] = (Math.random() - 0.5) * 180;
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25 })));
+
+const moon = new THREE.Mesh(
+  new THREE.SphereGeometry(2.6, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
+);
+moon.position.set(-25, 38, -45);
+scene.add(moon);
+
 // Trees
 function addTree(x, z) {
   const group = new THREE.Group();
