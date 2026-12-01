@@ -206,6 +206,96 @@ function buildMonuments() {
 
 buildMonuments();
 
+// 3D Kami Companion Dog
+function createKamiCompanion() {
+  const dog = new THREE.Group();
+  const furMat = new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.75 });
+  const creamMat = new THREE.MeshStandardMaterial({ color: 0xf7e7ce, roughness: 0.75 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1f1a17, roughness: 0.5 });
+
+  // Body
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.78), furMat);
+  body.position.y = 0.44;
+  dog.add(body);
+
+  // Chest
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.22), creamMat);
+  chest.position.set(0, 0.42, 0.34);
+  dog.add(chest);
+
+  // Heart tag
+  const tag = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  tag.position.set(0, 0.34, 0.48);
+  dog.add(tag);
+
+  // Head
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.38), furMat);
+  head.position.set(0, 0.76, 0.42);
+  dog.add(head);
+
+  // Snout
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.22), creamMat);
+  snout.position.set(0, 0.7, 0.66);
+  dog.add(snout);
+
+  // Nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), darkMat);
+  nose.position.set(0, 0.75, 0.77);
+  dog.add(nose);
+
+  // Eyes
+  const eyeGeo = new THREE.SphereGeometry(0.035, 8, 8);
+  const eyeL = new THREE.Mesh(eyeGeo, darkMat);
+  eyeL.position.set(-0.1, 0.82, 0.61);
+  const eyeR = new THREE.Mesh(eyeGeo, darkMat);
+  eyeR.position.set(0.1, 0.82, 0.61);
+  dog.add(eyeL, eyeR);
+
+  // Floppy Ears
+  const earGeo = new THREE.BoxGeometry(0.1, 0.24, 0.16);
+  const earL = new THREE.Mesh(earGeo, furMat);
+  earL.position.set(-0.22, 0.74, 0.4);
+  earL.rotation.z = 0.25;
+  const earR = new THREE.Mesh(earGeo, furMat);
+  earR.position.set(0.22, 0.74, 0.4);
+  earR.rotation.z = -0.25;
+  dog.add(earL, earR);
+
+  // Legs
+  const legGeo = new THREE.BoxGeometry(0.12, 0.28, 0.12);
+  const legs = [
+    [-0.14, 0.14, 0.26],
+    [0.14, 0.14, 0.26],
+    [-0.14, 0.14, -0.26],
+    [0.14, 0.14, -0.26]
+  ];
+  legs.forEach(([lx, ly, lz]) => {
+    const leg = new THREE.Mesh(legGeo, creamMat);
+    leg.position.set(lx, ly, lz);
+    dog.add(leg);
+  });
+
+  // Wagging Tail
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.36), furMat);
+  tail.position.set(0, 0.56, -0.5);
+  tail.rotation.x = 0.5;
+  dog.add(tail);
+
+  // Soft warm aura
+  const aura = new THREE.PointLight(0xffd28a, 1.1, 5);
+  aura.position.set(0, 1.0, 0);
+  dog.add(aura);
+
+  dog.position.set(1.2, 0, 5.5);
+  scene.add(dog);
+  return { dog, tail };
+}
+
+const kamiCompanion = createKamiCompanion();
+
 // Controls
 let yaw = 0;
 let pitch = 0;
@@ -294,6 +384,96 @@ document.getElementById('memorial-form').addEventListener('submit', async (e) =>
   memorials.push({ name, owner, photo, story });
   saveMemorials(memorials);
   buildMonuments();
+
+// 3D Kami Companion Dog
+function createKamiCompanion() {
+  const dog = new THREE.Group();
+  const furMat = new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.75 });
+  const creamMat = new THREE.MeshStandardMaterial({ color: 0xf7e7ce, roughness: 0.75 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1f1a17, roughness: 0.5 });
+
+  // Body
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.78), furMat);
+  body.position.y = 0.44;
+  dog.add(body);
+
+  // Chest
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.22), creamMat);
+  chest.position.set(0, 0.42, 0.34);
+  dog.add(chest);
+
+  // Heart tag
+  const tag = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  tag.position.set(0, 0.34, 0.48);
+  dog.add(tag);
+
+  // Head
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.38), furMat);
+  head.position.set(0, 0.76, 0.42);
+  dog.add(head);
+
+  // Snout
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.22), creamMat);
+  snout.position.set(0, 0.7, 0.66);
+  dog.add(snout);
+
+  // Nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), darkMat);
+  nose.position.set(0, 0.75, 0.77);
+  dog.add(nose);
+
+  // Eyes
+  const eyeGeo = new THREE.SphereGeometry(0.035, 8, 8);
+  const eyeL = new THREE.Mesh(eyeGeo, darkMat);
+  eyeL.position.set(-0.1, 0.82, 0.61);
+  const eyeR = new THREE.Mesh(eyeGeo, darkMat);
+  eyeR.position.set(0.1, 0.82, 0.61);
+  dog.add(eyeL, eyeR);
+
+  // Floppy Ears
+  const earGeo = new THREE.BoxGeometry(0.1, 0.24, 0.16);
+  const earL = new THREE.Mesh(earGeo, furMat);
+  earL.position.set(-0.22, 0.74, 0.4);
+  earL.rotation.z = 0.25;
+  const earR = new THREE.Mesh(earGeo, furMat);
+  earR.position.set(0.22, 0.74, 0.4);
+  earR.rotation.z = -0.25;
+  dog.add(earL, earR);
+
+  // Legs
+  const legGeo = new THREE.BoxGeometry(0.12, 0.28, 0.12);
+  const legs = [
+    [-0.14, 0.14, 0.26],
+    [0.14, 0.14, 0.26],
+    [-0.14, 0.14, -0.26],
+    [0.14, 0.14, -0.26]
+  ];
+  legs.forEach(([lx, ly, lz]) => {
+    const leg = new THREE.Mesh(legGeo, creamMat);
+    leg.position.set(lx, ly, lz);
+    dog.add(leg);
+  });
+
+  // Wagging Tail
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.36), furMat);
+  tail.position.set(0, 0.56, -0.5);
+  tail.rotation.x = 0.5;
+  dog.add(tail);
+
+  // Soft warm aura
+  const aura = new THREE.PointLight(0xffd28a, 1.1, 5);
+  aura.position.set(0, 1.0, 0);
+  dog.add(aura);
+
+  dog.position.set(1.2, 0, 5.5);
+  scene.add(dog);
+  return { dog, tail };
+}
+
+const kamiCompanion = createKamiCompanion();
   e.target.reset();
   closeModal('add-modal');
 });
@@ -321,6 +501,22 @@ function animate(time) {
 
   // Subtle firefly float
   fireflies.position.y = Math.sin(time * 0.001) * 0.15;
+
+  // Kami companion follows & guides
+  const targetPos = new THREE.Vector3(
+    camera.position.x + forward.x * 2.6 + right.x * 1.1,
+    0,
+    camera.position.z + forward.z * 2.6 + right.z * 1.1
+  );
+  const distToTarget = kamiCompanion.dog.position.distanceTo(targetPos);
+  if (distToTarget > 0.15) {
+    kamiCompanion.dog.position.lerp(targetPos, 0.035);
+    kamiCompanion.dog.lookAt(targetPos.x, 0, targetPos.z);
+    kamiCompanion.dog.position.y = Math.abs(Math.sin(time * 0.01)) * 0.08;
+  } else {
+    kamiCompanion.dog.position.y = 0;
+  }
+  kamiCompanion.tail.rotation.y = Math.sin(time * 0.012) * 0.45;
 
   // Check proximity to monuments
   nearbyMemorial = null;
