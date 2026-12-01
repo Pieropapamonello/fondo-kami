@@ -374,34 +374,32 @@ const kamiCompanion = createKamiCompanion();
 // Controls
 let yaw = 0;
 let pitch = 0;
-let isDragging = false;
-let lastMouseX = 0;
-let lastMouseY = 0;
+let lastMouseX = null;
+let lastMouseY = null;
 const keys = {};
 
-canvas.addEventListener('mousedown', (e) => {
-  if (document.querySelector('.modal:not(.hidden)')) return;
-  isDragging = true;
-  lastMouseX = e.clientX;
-  lastMouseY = e.clientY;
-});
-
-window.addEventListener('mouseup', () => {
-  isDragging = false;
-});
-
 window.addEventListener('mousemove', (e) => {
+  if (document.querySelector('.modal:not(.hidden)')) {
+    lastMouseX = null;
+    lastMouseY = null;
+    return;
+  }
   if (document.pointerLockElement === canvas) {
     yaw -= e.movementX * 0.0025;
     pitch = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * 0.0025));
-  } else if (isDragging) {
-    const dx = e.clientX - lastMouseX;
-    const dy = e.clientY - lastMouseY;
+    return;
+  }
+  if (lastMouseX === null || lastMouseY === null) {
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
-    yaw -= dx * 0.004;
-    pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.004));
+    return;
   }
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  yaw -= dx * 0.003;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.003));
 });
 
 // Touch look 360
