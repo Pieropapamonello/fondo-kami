@@ -299,21 +299,62 @@ const kamiCompanion = createKamiCompanion();
 // Controls
 let yaw = 0;
 let pitch = 0;
+let isDragging = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
 const keys = {};
+
+canvas.addEventListener('mousedown', (e) => {
+  if (document.querySelector('.modal:not(.hidden)')) return;
+  isDragging = true;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement === canvas) {
+    yaw -= e.movementX * 0.0025;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * 0.0025));
+  } else if (isDragging) {
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    yaw -= dx * 0.004;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.004));
+  }
+});
+
+// Touch look 360
+let lastTouchX = 0;
+let lastTouchY = 0;
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    lastTouchX = e.touches[0].clientX;
+    lastTouchY = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 1) {
+    const dx = e.touches[0].clientX - lastTouchX;
+    const dy = e.touches[0].clientY - lastTouchY;
+    lastTouchX = e.touches[0].clientX;
+    lastTouchY = e.touches[0].clientY;
+    yaw -= dx * 0.005;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.005));
+  }
+}, { passive: true });
 
 canvas.addEventListener('click', () => {
   if (document.querySelector('.modal:not(.hidden)')) return;
   if (nearbyMemorial) {
     openReadModal(nearbyMemorial);
-    return;
   }
-  canvas.requestPointerLock?.();
-});
-
-document.addEventListener('mousemove', (e) => {
-  if (document.pointerLockElement !== canvas) return;
-  yaw -= e.movementX * 0.0022;
-  pitch = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * 0.0022));
 });
 
 window.addEventListener('keydown', (e) => {
