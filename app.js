@@ -1,57 +1,34 @@
-const DEFAULT_STORIES = [
+import * as THREE from 'three';
+
+const DEFAULT_MEMORIALS = [
   {
     name: 'Kami',
-    status: 'Nel cuore 🤍',
     owner: 'Il tuo umano',
     photo: 'assets/kami-1.jpg',
-    text: 'Sorella di Nello, dolcezza infinita. Se n’è andata per un tumore, ma da lei nasce questo fondo per aiutare altri cani a non restare soli.'
+    story: 'Sorella di Nello, dolcezza infinita. Se n’è andata per un tumore, ma da lei nasce questo giardino per tutti i cani che meritano un posto dove essere ricordati.'
   },
   {
     name: 'Nello',
-    status: 'Con noi 🐾',
     owner: 'Il tuo umano',
-    photo: '',
-    text: '12 anni, il fratello di Kami. Ogni giorno insieme è un regalo: è per lui e per tutti i cani senior che vogliamo costruire qualcosa di concreto.'
+    photo: 'assets/kami-2.jpg',
+    story: '12 anni, il fratello di Kami. È ancora qui accanto a me ogni giorno: questo giardino è anche per celebrare la sua forza.'
   }
 ];
 
-const DEFAULT_TOPICS = [
-  {
-    author: 'Il tuo umano',
-    tag: 'Cani Senior',
-    title: 'Come gestite la routine quotidiana di un cane di 12 anni?',
-    body: 'Nello ha 12 anni e cerco sempre di capire come bilanciare passeggiate, riposo e piccoli segnali a cui fare attenzione.',
-    replies: []
-  },
-  {
-    author: 'Il tuo umano',
-    tag: 'Oncologia & Cure',
-    title: 'Esperienze e supporto quando arriva una diagnosi difficile',
-    body: 'Uno spazio aperto per chi sta affrontando un tumore con il proprio cane: cosa vi ha aiutato di più nei momenti complicati?',
-    replies: []
-  }
-];
-
-function loadData(key, fallback) {
+function loadMemorials() {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    const raw = localStorage.getItem('kami_3d_memorials');
+    return raw ? JSON.parse(raw) : DEFAULT_MEMORIALS;
   } catch {
-    return fallback;
+    return DEFAULT_MEMORIALS;
   }
 }
 
-function saveData(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+function saveMemorials(list) {
+  localStorage.setItem('kami_3d_memorials', JSON.stringify(list));
 }
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-function resizeImage(file, maxWidth = 640) {
+function resizeImage(file, maxWidth = 600) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -61,8 +38,7 @@ function resizeImage(file, maxWidth = 640) {
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL('image/jpeg', 0.8));
       };
       img.src = ev.target.result;
@@ -71,117 +47,312 @@ function resizeImage(file, maxWidth = 640) {
   });
 }
 
-let stories = loadData('kami_stories', DEFAULT_STORIES);
-let topics = loadData('kami_topics', DEFAULT_TOPICS);
+// Scene setup
+const canvas = document.getElementById('world');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
 
-function renderStories() {
-  const grid = document.getElementById('stories-grid');
-  grid.innerHTML = stories
-    .map(
-      (s) => `
-      <article class="story-card">
-        ${s.photo ? `<img class="story-photo" src="${escapeHtml(s.photo)}" alt="Foto di ${escapeHtml(s.name)}" />` : ''}
-        <div class="story-top">
-          <span class="story-name">${escapeHtml(s.name)}</span>
-          <span class="story-status">${escapeHtml(s.status)}</span>
-        </div>
-        <p class="story-text">${escapeHtml(s.text)}</p>
-        <span class="story-author">Di ${escapeHtml(s.owner)}</span>
-      </article>
-    `
-    )
-    .join('');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1526);
+scene.fog = new THREE.FogExp2(0x0d1526, 0.022);
 
-  document.getElementById('stat-storie').textContent = stories.length;
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 1.7, 8);
+
+// Lights
+const ambient = new THREE.AmbientLight(0x8fa8d6, 0.65);
+scene.add(ambient);
+
+const moonLight = new THREE.DirectionalLight(0xdbeafe, 1.0);
+moonLight.position.set(15, 30, 10);
+moonLight.castShadow = true;
+scene.add(moonLight);
+
+// Ground
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(160, 160),
+  new THREE.MeshStandardMaterial({ color: 0x1a2e22, roughness: 0.95 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Stone path
+const path = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.6, 120),
+  new THREE.MeshStandardMaterial({ color: 0x3b3a36, roughness: 0.9 })
+);
+path.rotation.x = -Math.PI / 2;
+path.position.y = 0.01;
+scene.add(path);
+
+// Trees
+function addTree(x, z) {
+  const group = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8),
+    new THREE.MeshStandardMaterial({ color: 0x3d2b1f })
+  );
+  trunk.position.y = 1.1;
+  group.add(trunk);
+
+  const leaves = new THREE.Mesh(
+    new THREE.ConeGeometry(1.5, 3.6, 8),
+    new THREE.MeshStandardMaterial({ color: 0x163828, roughness: 0.9 })
+  );
+  leaves.position.y = 3.4;
+  group.add(leaves);
+
+  group.position.set(x, 0, z);
+  scene.add(group);
 }
 
-function renderTopics() {
-  const list = document.getElementById('topics-list');
-  list.innerHTML = topics
-    .map((t, idx) => {
-      const replies = t.replies || [];
-      const repliesHtml = replies.length
-        ? `<div class="replies-list">
-            ${replies
-              .map(
-                (r) => `<div class="reply-item"><strong>${escapeHtml(r.author)}:</strong> ${escapeHtml(r.text)}</div>`
-              )
-              .join('')}
-          </div>`
-        : '';
-
-      return `
-      <article class="topic-card">
-        <div class="topic-meta">
-          <span class="topic-tag">${escapeHtml(t.tag)}</span>
-          <span>Aperto da <strong>${escapeHtml(t.author)}</strong></span>
-        </div>
-        <h3>${escapeHtml(t.title)}</h3>
-        <p>${escapeHtml(t.body)}</p>
-        ${repliesHtml}
-        <form class="reply-form" data-topic-index="${idx}">
-          <input type="text" name="replyAuthor" placeholder="Il tuo nome" required />
-          <input type="text" name="replyText" placeholder="Scrivi una risposta..." required />
-          <button type="submit" class="btn btn-sm btn-primary">Rispondi</button>
-        </form>
-      </article>
-    `;
-    })
-    .join('');
-
-  document.getElementById('stat-discussioni').textContent = topics.length;
+for (let i = -40; i <= 20; i += 8) {
+  addTree(-9 - Math.random() * 6, i);
+  addTree(9 + Math.random() * 6, i - 3);
 }
 
-document.getElementById('story-form').addEventListener('submit', async (e) => {
+// Fireflies
+const fireflyCount = 120;
+const fireflyGeo = new THREE.BufferGeometry();
+const fireflyPos = new Float32Array(fireflyCount * 3);
+for (let i = 0; i < fireflyCount; i++) {
+  fireflyPos[i * 3] = (Math.random() - 0.5) * 50;
+  fireflyPos[i * 3 + 1] = 0.6 + Math.random() * 3.5;
+  fireflyPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+}
+fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
+const fireflies = new THREE.Points(
+  fireflyGeo,
+  new THREE.PointsMaterial({ color: 0xffcf70, size: 0.14, transparent: true, opacity: 0.85 })
+);
+scene.add(fireflies);
+
+// Memorials
+let memorials = loadMemorials();
+const monumentMeshes = [];
+
+function createNameLabel(text) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(13, 19, 33, 0.78)';
+  ctx.fillRect(0, 16, 512, 96);
+  ctx.font = 'bold 48px Georgia, serif';
+  ctx.fillStyle = '#fbf8f3';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 64);
+  const tex = new THREE.CanvasTexture(c);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sprite.scale.set(2.2, 0.55, 1);
+  sprite.position.y = 2.05;
+  return sprite;
+}
+
+function buildMonuments() {
+  monumentMeshes.forEach((m) => scene.remove(m.group));
+  monumentMeshes.length = 0;
+
+  memorials.forEach((mem, index) => {
+    const group = new THREE.Group();
+    const side = index % 2 === 0 ? -1 : 1;
+    const row = Math.floor(index / 2);
+    const x = side * 3.6;
+    const z = 2 - row * 5.5;
+
+    // Base
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.35, 1.0),
+      new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.85 })
+    );
+    base.position.y = 0.175;
+    group.add(base);
+
+    // Stone
+    const stone = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 1.25, 0.32),
+      new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.8 })
+    );
+    stone.position.y = 0.95;
+    group.add(stone);
+
+    // Candle
+    const candle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.08, 0.22, 10),
+      new THREE.MeshStandardMaterial({ color: 0xfff7ed })
+    );
+    candle.position.set(0, 0.46, 0.32);
+    group.add(candle);
+
+    const flame = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb74d })
+    );
+    flame.position.set(0, 0.62, 0.32);
+    group.add(flame);
+
+    const candleLight = new THREE.PointLight(0xffa726, 1.4, 6);
+    candleLight.position.set(0, 0.8, 0.4);
+    group.add(candleLight);
+
+    group.add(createNameLabel(mem.name));
+    group.position.set(x, 0, z);
+    group.lookAt(0, 0, z);
+
+    scene.add(group);
+    monumentMeshes.push({ group, memorial: mem });
+  });
+
+  document.getElementById('memorial-count').textContent = `${memorials.length} ricordi nel giardino`;
+}
+
+buildMonuments();
+
+// Controls
+let yaw = 0;
+let pitch = 0;
+const keys = {};
+
+canvas.addEventListener('click', () => {
+  if (document.querySelector('.modal:not(.hidden)')) return;
+  if (nearbyMemorial) {
+    openReadModal(nearbyMemorial);
+    return;
+  }
+  canvas.requestPointerLock?.();
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== canvas) return;
+  yaw -= e.movementX * 0.0022;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * 0.0022));
+});
+
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'KeyE' && nearbyMemorial && !document.querySelector('.modal:not(.hidden)')) {
+    document.exitPointerLock?.();
+    openReadModal(nearbyMemorial);
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+// Mobile buttons
+document.querySelectorAll('.mobile-controls button').forEach((btn) => {
+  const dir = btn.dataset.dir;
+  const map = { forward: 'KeyW', backward: 'KeyS', left: 'KeyA', right: 'KeyD' };
+  btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[map[dir]] = true; });
+  btn.addEventListener('touchend', () => { keys[map[dir]] = false; });
+});
+
+// Modals
+function openModal(id) {
+  document.exitPointerLock?.();
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+document.querySelectorAll('.modal-close').forEach((btn) => {
+  btn.addEventListener('click', () => closeModal(btn.dataset.close));
+});
+
+document.getElementById('open-add-modal').addEventListener('click', () => openModal('add-modal'));
+document.getElementById('open-fund-modal').addEventListener('click', () => openModal('fund-modal'));
+
+function openReadModal(mem) {
+  document.getElementById('read-name').textContent = mem.name;
+  document.getElementById('read-story').textContent = mem.story;
+  document.getElementById('read-owner').textContent = mem.owner;
+  const img = document.getElementById('read-photo');
+  if (mem.photo) {
+    img.src = mem.photo;
+    img.classList.remove('hidden');
+  } else {
+    img.classList.add('hidden');
+  }
+  openModal('read-modal');
+}
+
+document.getElementById('memorial-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = document.getElementById('dog-name').value.trim();
-  const status = document.getElementById('dog-status').value;
   const owner = document.getElementById('owner-name').value.trim();
-  const text = document.getElementById('dog-story').value.trim();
+  const story = document.getElementById('dog-story').value.trim();
   const photoInput = document.getElementById('dog-photo');
 
-  if (!name || !owner || !text) return;
+  if (!name || !owner || !story) return;
 
   let photo = '';
   if (photoInput.files && photoInput.files[0]) {
     photo = await resizeImage(photoInput.files[0]);
   }
 
-  stories.unshift({ name, status, owner, photo, text });
-  saveData('kami_stories', stories);
-  renderStories();
+  memorials.push({ name, owner, photo, story });
+  saveMemorials(memorials);
+  buildMonuments();
   e.target.reset();
+  closeModal('add-modal');
 });
 
-document.getElementById('topic-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const author = document.getElementById('topic-author').value.trim();
-  const tag = document.getElementById('topic-tag').value;
-  const title = document.getElementById('topic-title').value.trim();
-  const body = document.getElementById('topic-body').value.trim();
+// Animation loop
+let nearbyMemorial = null;
+const promptEl = document.getElementById('interact-prompt');
+const promptNameEl = document.getElementById('prompt-dog-name');
 
-  if (!author || !title || !body) return;
+function animate(time) {
+  requestAnimationFrame(animate);
 
-  topics.unshift({ author, tag, title, body, replies: [] });
-  saveData('kami_topics', topics);
-  renderTopics();
-  e.target.reset();
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+
+  const speed = 0.08;
+  const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+
+  if (keys['KeyW'] || keys['ArrowUp']) camera.position.addScaledVector(forward, speed);
+  if (keys['KeyS'] || keys['ArrowDown']) camera.position.addScaledVector(forward, -speed);
+  if (keys['KeyA'] || keys['ArrowLeft']) camera.position.addScaledVector(right, -speed);
+  if (keys['KeyD'] || keys['ArrowRight']) camera.position.addScaledVector(right, speed);
+
+  // Subtle firefly float
+  fireflies.position.y = Math.sin(time * 0.001) * 0.15;
+
+  // Check proximity to monuments
+  nearbyMemorial = null;
+  let minDist = 4.2;
+  for (const m of monumentMeshes) {
+    const d = camera.position.distanceTo(m.group.position);
+    if (d < minDist) {
+      minDist = d;
+      nearbyMemorial = m.memorial;
+    }
+  }
+
+  if (nearbyMemorial) {
+    promptNameEl.textContent = nearbyMemorial.name;
+    promptEl.classList.remove('hidden');
+  } else {
+    promptEl.classList.add('hidden');
+  }
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-document.getElementById('topics-list').addEventListener('submit', (e) => {
-  if (!e.target.classList.contains('reply-form')) return;
-  e.preventDefault();
-  const idx = Number(e.target.dataset.topicIndex);
-  const author = e.target.replyAuthor.value.trim();
-  const text = e.target.replyText.value.trim();
-
-  if (!author || !text || !topics[idx]) return;
-
-  topics[idx].replies = topics[idx].replies || [];
-  topics[idx].replies.push({ author, text });
-  saveData('kami_topics', topics);
-  renderTopics();
-});
-
-renderStories();
-renderTopics();
+animate(0);

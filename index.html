@@ -2,198 +2,106 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fondo Kami — Storie, Ricordi e Aiuto Concreto per i Cani</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Il Giardino di Kami — Cimitero 3D e Ricordi per Cani</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a href="#top" class="brand">
-        <span class="brand-dot">🐾</span>
-        <span>Fondo Kami</span>
-      </a>
-      <nav class="nav">
-        <a href="#storie">Storie &amp; Ricordi</a>
-        <a href="#confronto">Confronto</a>
-        <a href="#numeri">Numeri Veri</a>
-        <a href="#sostieni" class="btn btn-sm btn-primary">Sostieni</a>
-      </nav>
+  <canvas id="world"></canvas>
+
+  <!-- HUD -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span>🐾</span>
+      <div>
+        <strong>Il Giardino di Kami</strong>
+        <small id="memorial-count">1 ricordo nel giardino</small>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button id="open-add-modal" class="btn btn-primary">🕯️ Lascia un Ricordo</button>
+      <button id="open-fund-modal" class="btn btn-secondary">❤️ Fondo Kami</button>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-text">
-          <span class="badge">In memoria di Kami &amp; per Nello (12 anni)</span>
-          <h1>Un posto dove ogni cane resta vivo nei ricordi e aiuta chi lotta oggi.</h1>
-          <p class="lead">
-            Kami se n'è andata per un tumore. Suo fratello Nello ha 12 anni ed è ancora qui con me.
-            Questo progetto nasce per dare ai padroni di cani un luogo vero dove condividere storie,
-            confrontarsi e raccogliere fondi trasparenti per aiutare altri cani in difficoltà.
-          </p>
-          <div class="hero-actions">
-            <a href="#aggiungi-storia" class="btn btn-primary">Lascia un ricordo</a>
-            <a href="#numeri" class="btn btn-secondary">Vedi i numeri veri</a>
-          </div>
-        </div>
-        <div class="hero-photos">
-          <figure class="photo-card photo-main">
-            <img src="assets/kami-1.jpg" alt="Kami con la sua medaglietta a cuore" />
-            <figcaption>Kami — sempre nel cuore</figcaption>
-          </figure>
-          <figure class="photo-card photo-sub">
-            <img src="assets/kami-2.jpg" alt="Ritratto di Kami" />
-          </figure>
-        </div>
-      </div>
-    </section>
+  <!-- Crosshair / Prompt -->
+  <div id="crosshair">+</div>
+  <div id="interact-prompt" class="interact-prompt hidden">
+    Premi <strong>E</strong> o clicca per leggere il ricordo di <span id="prompt-dog-name"></span>
+  </div>
 
-    <!-- Numeri Veri -->
-    <section id="numeri" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2>I Numeri Veri del Fondo Kami</h2>
-          <p>Trasparenza totale: ogni euro raccolto e ogni storia condivisa sono visibili qui.</p>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-value" id="stat-raccolti">€ 0</span>
-            <span class="stat-label">Raccolti finora</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value" id="stat-storie">2</span>
-            <span class="stat-label">Storie nel Prato</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value" id="stat-aiutati">0</span>
-            <span class="stat-label">Cani aiutati</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-value" id="stat-discussioni">2</span>
-            <span class="stat-label">Confronti aperti</span>
-          </div>
-        </div>
-      </div>
-    </section>
+  <!-- Controls hint -->
+  <div id="controls-hint" class="controls-hint">
+    Clicca sullo schermo per guardarti intorno • <strong>W A S D</strong> o <strong>Frecce</strong> per camminare • <strong>ESC</strong> per il cursore
+  </div>
 
-    <!-- Storie & Ricordi -->
-    <section id="storie" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Il Prato di Kami — Storie &amp; Ricordi</h2>
-          <p>Dedica uno spazio al tuo cane: un ricordo per chi non c'è più o una carezza per chi ti cammina accanto oggi.</p>
-        </div>
-
-        <div id="stories-grid" class="stories-grid"></div>
-
-        <!-- Form aggiungi storia -->
-        <div id="aggiungi-storia" class="form-card">
-          <h3>Lascia la storia del tuo cane</h3>
-          <form id="story-form" class="form-grid">
-            <div class="field">
-              <label for="dog-name">Nome del cane</label>
-              <input type="text" id="dog-name" placeholder="Es. Nello" required />
-            </div>
-            <div class="field">
-              <label for="dog-status">Stato</label>
-              <select id="dog-status">
-                <option value="Con noi">Con noi 🐾</option>
-                <option value="Nel cuore">Nel cuore 🤍</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="owner-name">Il tuo nome</label>
-              <input type="text" id="owner-name" placeholder="Es. Marco" required />
-            </div>
-            <div class="field">
-              <label for="dog-photo">Foto del cane (opzionale)</label>
-              <input type="file" id="dog-photo" accept="image/*" />
-            </div>
-            <div class="field field-full">
-              <label for="dog-story">La sua storia o un ricordo</label>
-              <textarea id="dog-story" rows="4" placeholder="Racconta cosa lo rendeva speciale, un momento insieme o cosa state affrontando..." required></textarea>
-            </div>
-            <div class="field field-full">
-              <button type="submit" class="btn btn-primary">Pubblica nel Prato di Kami</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- Confronto tra Padroni -->
-    <section id="confronto" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2>Confronto tra Padroni</h2>
-          <p>Uno spazio per chi affronta la vecchiaia del proprio cane, una diagnosi difficile o cerca consigli reali da chi ci è già passato.</p>
-        </div>
-
-        <div id="topics-list" class="topics-list"></div>
-
-        <div class="form-card">
-          <h3>Apri un nuovo confronto</h3>
-          <form id="topic-form" class="form-grid">
-            <div class="field">
-              <label for="topic-author">Il tuo nome</label>
-              <input type="text" id="topic-author" placeholder="Es. Giulia" required />
-            </div>
-            <div class="field">
-              <label for="topic-tag">Argomento</label>
-              <select id="topic-tag">
-                <option value="Cani Senior">Cani Senior</option>
-                <option value="Oncologia &amp; Cure">Oncologia &amp; Cure</option>
-                <option value="Alimentazione">Alimentazione</option>
-                <option value="Supporto Emotivo">Supporto Emotivo</option>
-              </select>
-            </div>
-            <div class="field field-full">
-              <label for="topic-title">Titolo / Domanda</label>
-              <input type="text" id="topic-title" placeholder="Es. Come aiutate i vostri cani di 12+ anni con i dolori articolari?" required />
-            </div>
-            <div class="field field-full">
-              <label for="topic-body">Racconta la tua esperienza</label>
-              <textarea id="topic-body" rows="3" placeholder="Scrivi qui i dettagli..." required></textarea>
-            </div>
-            <div class="field field-full">
-              <button type="submit" class="btn btn-primary">Pubblica confronto</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- Sostieni -->
-    <section id="sostieni" class="section">
-      <div class="container">
-        <div class="donate-box">
-          <h2>Sostieni il Fondo Kami</h2>
-          <p>
-            Ogni contributo aiuta a sostenere spese veterinarie, cure oncologiche e rifugi per cani in difficoltà.
-            Qui potrai collegare il tuo link diretto (PayPal, Ko-fi o Stripe) appena sei pronto.
-          </p>
-          <div class="hero-actions" style="justify-content: center;">
-            <a href="#numeri" class="btn btn-primary" onclick="alert('Qui collegheremo il tuo link PayPal / Ko-fi / Stripe per il Fondo Kami!'); return false;">
-              Dona al Fondo Kami ❤️
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <p>Fondo Kami — Creato con amore per Kami e Nello.</p>
+  <!-- Mobile Touch Controls -->
+  <div class="mobile-controls" id="mobile-controls">
+    <button data-dir="forward">▲</button>
+    <div class="mobile-row">
+      <button data-dir="left">◀</button>
+      <button data-dir="backward">▼</button>
+      <button data-dir="right">▶</button>
     </div>
-  </footer>
+  </div>
 
-  <script src="app.js"></script>
+  <!-- Modal: Read Memorial -->
+  <div id="read-modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="read-modal">✕</button>
+      <img id="read-photo" class="modal-photo hidden" alt="Foto del cane" />
+      <span class="badge" id="read-status">Nel cuore 🤍</span>
+      <h2 id="read-name">Kami</h2>
+      <p id="read-story" class="modal-story"></p>
+      <p class="modal-owner">Con amore, <strong id="read-owner"></strong></p>
+    </div>
+  </div>
+
+  <!-- Modal: Add Memorial -->
+  <div id="add-modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="add-modal">✕</button>
+      <h2>Lascia un Ricordo nel Giardino</h2>
+      <p class="modal-sub">Verrà creato un monumento con una candela accesa per il tuo cane.</p>
+      <form id="memorial-form" class="form-stack">
+        <input type="text" id="dog-name" placeholder="Nome del cane (es. Leo)" required />
+        <input type="text" id="owner-name" placeholder="Il tuo nome" required />
+        <input type="file" id="dog-photo" accept="image/*" />
+        <textarea id="dog-story" rows="4" placeholder="Scrivi il tuo ricordo o una dedica..." required></textarea>
+        <button type="submit" class="btn btn-primary">Accendi la candela 🕯️</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Fondo Kami -->
+  <div id="fund-modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" data-close="fund-modal">✕</button>
+      <img src="assets/kami-1.jpg" class="modal-photo" alt="Kami" />
+      <h2>Il Fondo Kami</h2>
+      <p class="modal-story">
+        Kami se n'è andata per un tumore. Suo fratello Nello ha 12 anni ed è ancora qui con me.
+        Questo giardino 3D nasce perché non esistono veri cimiteri per i nostri cani, ma il loro ricordo merita un posto speciale.
+      </p>
+      <p class="modal-story">
+        <strong>Trasparenza:</strong> € 0 raccolti finora • 0 cani aiutati (Giorno 1).
+      </p>
+      <button class="btn btn-primary" onclick="alert('Qui collegheremo il tuo link PayPal / Ko-fi / Stripe per il Fondo Kami!')">
+        Sostieni il Fondo Kami ❤️
+      </button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
